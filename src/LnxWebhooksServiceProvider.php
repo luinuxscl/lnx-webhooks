@@ -5,6 +5,7 @@ namespace Luinuxscl\LnxWebhooks;
 use App\Support\Packages\PackageRegistry;
 use App\Support\Permissions\PermissionRegistry;
 use Illuminate\Support\ServiceProvider;
+use Luinuxscl\LnxWebhooks\Events\WebhookEventRegistry;
 
 /**
  * Proveedor del módulo de webhooks, autodescubierto según el contrato de módulo
@@ -19,11 +20,19 @@ class LnxWebhooksServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->mergeConfigFrom(__DIR__.'/../config/lnx-webhooks.php', 'lnx-webhooks');
+
+        $this->app->singleton(WebhookEventRegistry::class);
     }
 
     public function boot(): void
     {
         $this->app->make(PermissionRegistry::class)->register('lnx-webhooks', self::PERMISSIONS);
+
+        $this->app->make(WebhookEventRegistry::class)->register('lnx-webhooks', [
+            'webhook.ping' => [
+                'label' => 'lnx-webhooks::webhooks.events.ping',
+            ],
+        ]);
 
         $this->app->make(PackageRegistry::class)->register('lnx-webhooks', [
             'name' => 'luinuxscl/lnx-webhooks',
