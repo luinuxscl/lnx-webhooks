@@ -7,6 +7,15 @@
         </x-slot:actions>
     </x-lnx-ui::page-header>
 
+    <flux:navbar class="border-b border-zinc-200 dark:border-white/10">
+        <flux:navbar.item :href="route('lnx-webhooks.endpoints')" :current="request()->routeIs('lnx-webhooks.endpoints')" wire:navigate>
+            {{ __('lnx-webhooks::webhooks.tabs.outbound') }}
+        </flux:navbar.item>
+        <flux:navbar.item :href="route('lnx-webhooks.sources')" :current="request()->routeIs('lnx-webhooks.sources')" wire:navigate>
+            {{ __('lnx-webhooks::webhooks.tabs.inbound') }}
+        </flux:navbar.item>
+    </flux:navbar>
+
     <div class="space-y-4">
         @forelse ($endpoints as $endpoint)
             <div
