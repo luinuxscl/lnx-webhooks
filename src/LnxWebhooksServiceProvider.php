@@ -22,6 +22,7 @@ class LnxWebhooksServiceProvider extends ServiceProvider
         $this->mergeConfigFrom(__DIR__.'/../config/lnx-webhooks.php', 'lnx-webhooks');
 
         $this->app->singleton(WebhookEventRegistry::class);
+        $this->app->singleton(Webhooks::class);
     }
 
     public function boot(): void
