@@ -5,6 +5,7 @@ namespace Luinuxscl\LnxWebhooks\Http;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\DB;
 use Luinuxscl\LnxWebhooks\Enums\ReceiptStatus;
 use Luinuxscl\LnxWebhooks\Jobs\ProcessWebhookReceipt;
 use Luinuxscl\LnxWebhooks\Models\WebhookReceipt;
@@ -62,24 +63,19 @@ class ReceiveWebhookController
             return response('', 422);
         }
 
-        $alreadyReceived = WebhookReceipt::query()
-            ->where('source_id', $source->id)
-            ->where('message_id', $messageId)
-            ->exists();
-
-        if ($alreadyReceived) {
-            return response('', 200);
-        }
-
         try {
-            $receipt = WebhookReceipt::query()->create([
+            // The unique index on [source_id, message_id] is the only dedupe
+            // check, so concurrent repeats cannot both pass. The savepoint
+            // keeps a violation from aborting an enclosing PostgreSQL
+            // transaction.
+            $receipt = DB::transaction(fn (): WebhookReceipt => WebhookReceipt::query()->create([
                 'source_id' => $source->id,
                 'message_id' => $messageId,
                 'type' => $type,
                 'payload' => $payload,
                 'status' => ReceiptStatus::Received,
                 'attempts' => 0,
-            ]);
+            ]));
         } catch (UniqueConstraintViolationException) {
             return response('', 200);
         }
