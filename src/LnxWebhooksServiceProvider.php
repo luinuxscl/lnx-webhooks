@@ -5,9 +5,14 @@ namespace Luinuxscl\LnxWebhooks;
 use App\Support\Packages\PackageRegistry;
 use App\Support\Permissions\PermissionRegistry;
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
+use Livewire\Livewire;
 use Luinuxscl\LnxWebhooks\Console\PruneWebhooks;
 use Luinuxscl\LnxWebhooks\Events\WebhookEventRegistry;
+use Luinuxscl\LnxWebhooks\Livewire\Endpoints\Index as EndpointsIndex;
+use Luinuxscl\LnxWebhooks\Models\WebhookEndpoint;
+use Luinuxscl\LnxWebhooks\Policies\WebhookEndpointPolicy;
 
 /**
  * Proveedor del módulo de webhooks, autodescubierto según el contrato de módulo
@@ -45,10 +50,15 @@ class LnxWebhooksServiceProvider extends ServiceProvider
             'url' => 'https://github.com/luinuxscl/lnx-webhooks',
         ]);
 
+        Gate::policy(WebhookEndpoint::class, WebhookEndpointPolicy::class);
+
         $this->loadTranslationsFrom(__DIR__.'/../lang', 'lnx-webhooks');
         $this->loadViewsFrom(__DIR__.'/../resources/views', 'lnx-webhooks');
         $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
         $this->loadRoutesFrom(__DIR__.'/../routes/web.php');
+
+        // Livewire no reconstruye la clase `Index` desde el nombre colapsado.
+        Livewire::component('luinuxscl.lnx-webhooks.livewire.endpoints', EndpointsIndex::class);
 
         if ($this->app->runningInConsole()) {
             $this->commands([
