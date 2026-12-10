@@ -4,7 +4,9 @@ namespace Luinuxscl\LnxWebhooks;
 
 use App\Support\Packages\PackageRegistry;
 use App\Support\Permissions\PermissionRegistry;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\ServiceProvider;
+use Luinuxscl\LnxWebhooks\Console\PruneWebhooks;
 use Luinuxscl\LnxWebhooks\Events\WebhookEventRegistry;
 
 /**
@@ -47,5 +49,13 @@ class LnxWebhooksServiceProvider extends ServiceProvider
         $this->loadViewsFrom(__DIR__.'/../resources/views', 'lnx-webhooks');
         $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
         $this->loadRoutesFrom(__DIR__.'/../routes/web.php');
+
+        if ($this->app->runningInConsole()) {
+            $this->commands([
+                PruneWebhooks::class,
+            ]);
+        }
+
+        $this->callAfterResolving(Schedule::class, fn (Schedule $schedule) => $schedule->command('webhooks:prune')->daily());
     }
 }
