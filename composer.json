@@ -1,0 +1,37 @@
+{
+    "$schema": "https://getcomposer.org/schema.json",
+    "name": "luinuxscl/lnx-webhooks",
+    "description": "Webhooks firmados (Standard Webhooks) para apps del kit lnx",
+    "type": "library",
+    "license": "MIT",
+    "require": {
+        "php": "^8.3",
+        "illuminate/contracts": "^13.0",
+        "illuminate/support": "^13.0",
+        "livewire/livewire": "^4.1"
+    },
+    "autoload": {
+        "psr-4": {
+            "Luinuxscl\\LnxWebhooks\\": "src/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Luinuxscl\\LnxWebhooks\\LnxWebhooksServiceProvider"
+            ]
+        }
+    },
+    "scripts": {
+        "lint": "~/.cache/lnx-webhooks-host/vendor/bin/pint --config pint.json .",
+        "test": [
+            "Composer\\Config::disableProcessTimeout",
+            "bash bin/test-host.sh"
+        ]
+    },
+    "config": {
+        "sort-packages": true
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}

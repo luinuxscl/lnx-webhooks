@@ -1,0 +1,41 @@
+<?php
+
+namespace Luinuxscl\LnxWebhooks;
+
+use App\Support\Packages\PackageRegistry;
+use App\Support\Permissions\PermissionRegistry;
+use Illuminate\Support\ServiceProvider;
+
+/**
+ * Proveedor del módulo de webhooks, autodescubierto según el contrato de módulo
+ * de lnx: nada se concede ni se expone por el solo hecho de estar en `vendor/`.
+ */
+class LnxWebhooksServiceProvider extends ServiceProvider
+{
+    public const PERMISSIONS = [
+        'lnx-webhooks.manage',
+    ];
+
+    public function register(): void
+    {
+        $this->mergeConfigFrom(__DIR__.'/../config/lnx-webhooks.php', 'lnx-webhooks');
+    }
+
+    public function boot(): void
+    {
+        $this->app->make(PermissionRegistry::class)->register('lnx-webhooks', self::PERMISSIONS);
+
+        $this->app->make(PackageRegistry::class)->register('lnx-webhooks', [
+            'name' => 'luinuxscl/lnx-webhooks',
+            'label' => 'lnx-webhooks::webhooks.package.label',
+            'description' => 'lnx-webhooks::webhooks.package.description',
+            'repository' => 'luinuxscl/lnx-webhooks',
+            'url' => 'https://github.com/luinuxscl/lnx-webhooks',
+        ]);
+
+        $this->loadTranslationsFrom(__DIR__.'/../lang', 'lnx-webhooks');
+        $this->loadViewsFrom(__DIR__.'/../resources/views', 'lnx-webhooks');
+        $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
+        $this->loadRoutesFrom(__DIR__.'/../routes/web.php');
+    }
+}
