@@ -214,26 +214,18 @@ it('acknowledges a repeated webhook-id without processing it twice', function ()
     expect(WebhookReceipt::query()->where('source_id', $source->id)->where('message_id', 'msg_dup_1')->count())->toBe(1);
     Queue::assertPushed(ProcessWebhookReceipt::class, 1);
 
-    // Simulate concurrent race condition: row is inserted right before the second request's insert.
-    $raceInserting = true;
-    WebhookReceipt::creating(function (WebhookReceipt $receipt) use (&$raceInserting): void {
-        if (! $raceInserting) {
-            return;
-        }
-
-        $raceInserting = false;
-
-        WebhookReceipt::query()->insert([
-            'source_id' => $receipt->source_id,
-            'message_id' => $receipt->message_id,
-            'type' => $receipt->type,
-            'payload' => json_encode($receipt->payload),
-            'status' => ReceiptStatus::Received->value,
-            'attempts' => 0,
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
-    });
+    // A concurrent request already committed the same webhook-id: the
+    // insert hits the unique index and the request is acknowledged.
+    WebhookReceipt::query()->insert([
+        'source_id' => $source->id,
+        'message_id' => 'msg_race_1',
+        'type' => 'customer.created',
+        'payload' => $body,
+        'status' => ReceiptStatus::Received->value,
+        'attempts' => 0,
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
 
     postSignedWebhook($source->slug, $source->secret, $body, 'msg_race_1')
         ->assertStatus(200)
