@@ -4,6 +4,7 @@ namespace Luinuxscl\LnxWebhooks\Console;
 
 use Illuminate\Console\Command;
 use Luinuxscl\LnxWebhooks\Models\WebhookDelivery;
+use Luinuxscl\LnxWebhooks\Models\WebhookReceipt;
 
 /**
  * Delete the webhook delivery log past its retention window.
@@ -24,11 +25,18 @@ class PruneWebhooks extends Command
     {
         $days = max(0, (int) config('lnx-webhooks.retention_days', 30));
 
-        $deleted = WebhookDelivery::query()
-            ->where('created_at', '<=', now()->subDays($days))
+        $cutoff = now()->subDays($days);
+
+        $deletedDeliveries = WebhookDelivery::query()
+            ->where('created_at', '<=', $cutoff)
             ->delete();
 
-        $this->components->info("Webhook deliveries pruned: {$deleted} rows older than {$days} days.");
+        $deletedReceipts = WebhookReceipt::query()
+            ->where('created_at', '<=', $cutoff)
+            ->delete();
+
+        $this->components->info("Webhook deliveries pruned: {$deletedDeliveries} rows older than {$days} days.");
+        $this->components->info("Webhook receipts pruned: {$deletedReceipts} rows older than {$days} days.");
 
         return self::SUCCESS;
     }

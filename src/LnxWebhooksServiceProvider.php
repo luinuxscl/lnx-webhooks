@@ -10,6 +10,7 @@ use Illuminate\Support\ServiceProvider;
 use Livewire\Livewire;
 use Luinuxscl\LnxWebhooks\Console\PruneWebhooks;
 use Luinuxscl\LnxWebhooks\Events\WebhookEventRegistry;
+use Luinuxscl\LnxWebhooks\Handlers\WebhookHandlerRegistry;
 use Luinuxscl\LnxWebhooks\Livewire\Endpoints\Index as EndpointsIndex;
 use Luinuxscl\LnxWebhooks\Models\WebhookEndpoint;
 use Luinuxscl\LnxWebhooks\Policies\WebhookEndpointPolicy;
@@ -29,6 +30,7 @@ class LnxWebhooksServiceProvider extends ServiceProvider
         $this->mergeConfigFrom(__DIR__.'/../config/lnx-webhooks.php', 'lnx-webhooks');
 
         $this->app->singleton(WebhookEventRegistry::class);
+        $this->app->singleton(WebhookHandlerRegistry::class);
         $this->app->singleton(Webhooks::class);
     }
 
@@ -56,6 +58,7 @@ class LnxWebhooksServiceProvider extends ServiceProvider
         $this->loadViewsFrom(__DIR__.'/../resources/views', 'lnx-webhooks');
         $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
         $this->loadRoutesFrom(__DIR__.'/../routes/web.php');
+        $this->loadRoutesFrom(__DIR__.'/../routes/inbound.php');
 
         // Livewire no reconstruye la clase `Index` desde el nombre colapsado.
         Livewire::component('luinuxscl.lnx-webhooks.livewire.endpoints', EndpointsIndex::class);
